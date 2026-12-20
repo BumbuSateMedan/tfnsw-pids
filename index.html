@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="initial-scale=1, width=device-width" />
+    <title>Indicator</title>
+    <!-- ?v= : bump after editing the CSS/JS so browsers fetch the new copy instead of a cached one -->
+    <link rel="stylesheet" href="styles.css?v=22" />
+  </head>
+
+  <body>
+    <!--
+      One <main data-screen> per Figma frame; app.js shows only the one picked in admin.html.
+      Built from real page parts (header, sections, headings, lists, a table) that the browser
+      lays out, with Figma's spacing as margins and gaps.
+
+      Every board has the same three parts:
+        <header>              title + clock
+        <section .service>    this train: name, platform, stops, departs, chips
+        <hr> + <section .following>   the next two trains, as a table
+      Editable text has data-field="<key>" (board-data.js). app.js fills each
+      <tr data-row="<key prefix><row>"> with its cells.
+    -->
+
+    <!-- ===== Next Service — Sydney Trains (Figma Frames 1 & 2) ===== -->
+    <main class="board board--classic" data-screen="classic">
+      <header class="header">
+        <h1 class="header__title">Next Service</h1>
+        <time class="header__clock">14:25:29</time>
+      </header>
+
+      <section class="service" aria-label="Next train">
+        <div class="service__dest">
+          <img class="badge" data-logo src="icons/T1.svg" alt="T1" />
+          <hgroup>
+            <h2 class="title" data-field="lineName">City Circle</h2>
+            <p class="via" data-field="viaMain" data-plane>via Town Hall</p>
+          </hgroup>
+        </div>
+        <dl class="platform">
+          <dt>Platform</dt>
+          <dd data-field="platNum">4</dd>
+        </dl>
+        <div class="stations" aria-label="Stopping at"><div class="stations__track"></div></div>
+        <dl class="departs">
+          <dt>Departs</dt>
+          <dd data-field="departsTime">2 min</dd>
+        </dl>
+        <ul class="chips">
+          <li class="chip" data-field="chipCars">4 cars</li>
+          <li class="chip chip--stops" data-field="chipLimited">All Stops</li>
+        </ul>
+      </section>
+
+      <hr />
+
+      <section class="following">
+        <table>
+          <thead>
+            <tr><th scope="col">Following Services</th><th scope="col">Platform</th><th scope="col">Departs</th></tr>
+          </thead>
+          <tbody>
+            <tr data-row="f1"></tr>
+            <tr data-row="f2"></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- ===== Next Service — Intercity (Figma Frame 9) ===== -->
+    <main class="board board--intercity" data-screen="intercity" hidden>
+      <header class="header">
+        <h1 class="header__title">Next Service</h1>
+        <time class="header__clock">22:13:47</time>
+      </header>
+
+      <section class="service" aria-label="Next train">
+        <div class="service__dest">
+          <img class="badge" src="icons/T_Logo.svg" alt="Sydney Trains" />
+          <p class="time" data-field="icTime">23:01</p>
+          <hgroup>
+            <h2 class="title" data-field="icDest">Newcastle Intg</h2>
+            <p class="via" data-field="icVia" data-plane>via Epping</p>
+          </hgroup>
+        </div>
+        <dl class="platform">
+          <dt>Platform</dt>
+          <dd data-field="icPlat">12</dd>
+        </dl>
+        <div class="stations" aria-label="Stopping at"><div class="stations__track"></div></div>
+        <dl class="departs">
+          <dt>Departs</dt>
+          <dd data-field="icDeparts">4 min</dd>
+        </dl>
+        <ul class="chips">
+          <li class="chip" data-field="icChipCars">4 cars</li>
+          <li class="chip chip--stops" data-field="icChipStops">Limited Stops</li>
+        </ul>
+      </section>
+
+      <hr />
+
+      <section class="following">
+        <table>
+          <thead>
+            <tr><th scope="col">Following Services</th><th scope="col">Platform</th><th scope="col">Departs</th></tr>
+          </thead>
+          <tbody>
+            <tr data-row="icF1"></tr>
+            <tr data-row="icF2"></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- ===== Next Service — Metro (Figma Frame 11) ===== -->
+    <main class="board board--metro" data-screen="metronext" hidden>
+      <header class="header">
+        <h1 class="header__title">Service</h1>
+        <p class="now">
+          <span class="now__label">Time now</span>
+          <time class="header__clock" data-short>21:10</time>
+        </p>
+      </header>
+
+      <section class="service" aria-label="Next train">
+        <div class="service__dest">
+          <img class="badge" src="icons/M1.svg" alt="M1" />
+          <hgroup>
+            <h2 class="title" data-field="mnLine">Bankstown</h2>
+            <p class="via" data-field="mnVia" data-plane>via City</p>
+          </hgroup>
+        </div>
+        <hr class="service__rule" />
+        <dl class="platform">
+          <dt>Platform</dt>
+          <dd data-field="mnPlat">2</dd>
+        </dl>
+        <div class="stations" aria-label="Stopping at"><div class="stations__track"></div></div>
+        <dl class="departs">
+          <dt>Departs</dt>
+          <dd data-field="mnDeparts">10 min</dd>
+        </dl>
+        <ul class="chips">
+          <li class="chip" data-field="mnChip">All Stops</li>
+        </ul>
+      </section>
+
+      <hr />
+
+      <section class="following">
+        <table>
+          <thead>
+            <tr><th scope="col">Next Services</th><th scope="col">Platform</th><th scope="col">Departs</th></tr>
+          </thead>
+          <tbody>
+            <tr data-row="mnF1"></tr>
+            <tr data-row="mnF2"></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- ===== Service alert — Does not pick up (Figma Frame 3) ===== -->
+    <main class="board board--alert board--nopickup" data-screen="nopickup" hidden>
+      <header class="header">
+        <h1 class="header__title">Next Service</h1>
+        <time class="header__clock">14:25:29</time>
+      </header>
+
+      <section class="service" aria-label="Next train">
+        <div class="service__dest">
+          <hgroup>
+            <h2 class="title" data-field="npTitle">Does not pick up</h2>
+            <p class="subtitle" data-field="npSub">Does not pick up</p>
+          </hgroup>
+        </div>
+        <dl class="platform">
+          <dt>Platform</dt>
+          <dd data-field="npPlat">12</dd>
+        </dl>
+        <dl class="departs">
+          <dt>Departs</dt>
+          <dd data-field="npDeparts">4 min</dd>
+        </dl>
+      </section>
+
+      <hr />
+
+      <section class="following">
+        <table>
+          <thead>
+            <tr><th scope="col">Following Services</th><th scope="col">Platform</th><th scope="col">Departs</th></tr>
+          </thead>
+          <tbody>
+            <tr data-row="npF1"></tr>
+            <tr data-row="npF2"></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- ===== Service alert — Do not board (Figma Frame 4) ===== -->
+    <main class="board board--alert board--noboard" data-screen="noboard" hidden>
+      <header class="header">
+        <h1 class="header__title">Next Service</h1>
+        <time class="header__clock">14:25:29</time>
+      </header>
+
+      <section class="service" aria-label="Next train">
+        <div class="service__dest">
+          <img class="badge" src="icons/no-board.svg" alt="" />
+          <h2 class="title" data-field="nbTitle">Do not board</h2>
+        </div>
+        <dl class="platform">
+          <dt>Platform</dt>
+          <dd data-field="nbPlat">19</dd>
+        </dl>
+        <div class="messages">
+          <p class="message" data-field="nbMsg1"></p>
+          <p class="message" data-field="nbMsg2"></p>
+        </div>
+      </section>
+
+      <hr />
+
+      <section class="following">
+        <table>
+          <thead>
+            <tr><th scope="col">Following Services</th><th scope="col">Platform</th><th scope="col">Departs</th></tr>
+          </thead>
+          <tbody>
+            <tr data-row="nbF1"></tr>
+            <tr data-row="nbF2"></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- ===== Service alert — Charter train (Figma Frame 5) ===== -->
+    <main class="board board--alert board--charter" data-screen="charter" hidden>
+      <header class="header">
+        <h1 class="header__title">Next Service</h1>
+        <time class="header__clock">14:25:29</time>
+      </header>
+
+      <section class="service" aria-label="Next train">
+        <div class="service__dest">
+          <img class="badge" src="icons/charter.svg" alt="" />
+          <h2 class="title" data-field="chTitle">Charter train</h2>
+        </div>
+        <dl class="platform">
+          <dt>Platform</dt>
+          <dd data-field="chPlat">2</dd>
+        </dl>
+        <div class="messages">
+          <p class="message" data-field="chMsg"></p>
+        </div>
+      </section>
+
+      <hr />
+
+      <section class="following">
+        <table>
+          <thead>
+            <tr><th scope="col">Following Services</th><th scope="col">Platform</th><th scope="col">Departs</th></tr>
+          </thead>
+          <tbody>
+            <tr data-row="chF1"></tr>
+            <tr data-row="chF2"></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- ===== Notice — Metro closed (Figma Frames 7 & 8) ===== -->
+    <main class="notice notice--metro" data-screen="metro" hidden>
+      <header class="mc-header">
+        <h1 class="mc-title" data-field="mcTitle">Metro closed</h1>
+        <img src="icons/M_Logo.svg" alt="Metro" />
+      </header>
+      <p class="mc-date" data-field="mcDate">Sunday 13 September</p>
+      <div class="mc-body" data-field="mcBody" data-markup></div>
+      <footer class="notice__footer">
+        <div class="notice__logos">
+          <img src="icons/nsw-government.svg" alt="NSW Government" />
+          <img src="icons/transport.svg" alt="Transport for NSW" />
+        </div>
+        <div class="notice__plan-wrap">
+          <p class="notice__plan">Plan your trip at<br /><strong>transportnsw.info</strong></p>
+          <img class="notice__qr" src="icons/qr.svg" alt="QR code" />
+        </div>
+      </footer>
+    </main>
+
+    <!-- ===== Notice — Trackwork (Figma Frame 10) ===== -->
+    <main class="notice notice--trackwork" data-screen="trackwork" hidden>
+      <header class="tw-header">
+        <h1 class="tw-title" data-field="twTitle">Trackwork</h1>
+        <img src="icons/T_roundel.svg" alt="Sydney Trains" />
+      </header>
+      <div class="tw-content">
+        <p class="tw-date" data-field="twDate">Sat 10 – Sun 11 Oct</p>
+        <div class="tw-lines" data-lines></div>
+        <hr class="tw-rule" />
+        <div class="tw-body" data-field="twBody" data-markup></div>
+      </div>
+      <footer class="notice__footer">
+        <div class="notice__logos">
+          <img src="icons/nsw-government.svg" alt="NSW Government" />
+          <img src="icons/transport.svg" alt="Transport for NSW" />
+        </div>
+        <p class="notice__plan">Plan ahead at<br /><strong>transportnsw.info</strong></p>
+      </footer>
+    </main>
+
+    <script src="board-data.js?v=22" defer></script>
+    <script src="app.js?v=22" defer></script>
+    <script src="live.js?v=22" defer></script>
+  </body>
+</html>

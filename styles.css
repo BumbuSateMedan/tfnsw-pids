@@ -1,0 +1,480 @@
+/* ===========================================================
+   Next Service board — 1080 x 1920 portrait signage
+   Laid out by the browser: each part flows after the one before it
+   (flexbox, grid and a real table), with Figma's spacing as margins and gaps.
+   =========================================================== */
+
+/* --- Fonts ------------------------------------------------- */
+@font-face {
+  font-family: "Bio Sans";
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/BioSans-SemiBold.otf") format("opentype");
+}
+@font-face {
+  font-family: "Bio Sans";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/BioSans-Regular.otf") format("opentype");
+}
+@font-face {
+  font-family: "Public Sans";
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/PublicSans-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Public Sans";
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/PublicSans-700.woff2") format("woff2");
+}
+
+/* --- Tokens ------------------------------------------------ */
+:root {
+  --bg:     #ffffff;
+  --ink:    #000000;
+  --bar:    #495054;   /* header bar, chips */
+  --accent: #ec6606;   /* rule above the following services */
+  --font:   "Bio Sans", system-ui, sans-serif;
+
+  --font-notice:   "Public Sans", system-ui, sans-serif;
+  --notice-ink:    #22272b;
+  --metro:         #168388;   /* Metro closed header */
+  --metro-service: #009499;   /* Metro board header */
+  --amber:         #ffa709;   /* Metro closed date bar */
+  --trackwork:     #f6891f;   /* Trackwork header + rule */
+}
+
+/* --- Reset ------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+img { display: block; }
+ul { list-style: none; }
+h1, h2, th { font: inherit; }
+hr { border: 0; height: 3px; background: var(--accent); }
+[hidden] { display: none !important; }   /* screens set their own display */
+
+/* --- Page: centres the 1080×1920 screen ------------------- */
+html, body { height: 100%; background: #1b1b1b; }
+body {
+  display: grid;
+  place-items: center;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===========================================================
+   Boards (Sydney Trains, Intercity, Metro, three service alerts)
+
+     header      140px bar: title + clock
+     .service    fills the space down to the rule
+     hr          orange rule at y = 1494
+     .following  the next two trains (423px, to the bottom)
+
+   Text is trimmed to its capitals (cap-top → baseline), like Figma's text
+   boxes, so a margin above text is the gap to the top of its capitals.
+   Bio Sans capitals are 0.68 × the font size.
+   =========================================================== */
+.board {
+  display: flex;
+  flex-direction: column;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-weight: 600;                         /* all board text is SemiBold; the via lines are Regular */
+  font-size-adjust: cap-height from-font;   /* while Bio Sans loads, size the stand-in font by its capitals */
+}
+.board :is(h1, h2, p, time, dt, dd, li, th, span, .row__line, .row__plat, .row__dep) {
+  line-height: normal;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
+/* --- Header ------------------------------------------------ */
+.header {
+  flex: none;
+  height: 140px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 41px 35px 0 33px;
+  background: var(--bar);
+  color: #fff;
+  font-size: 85px;
+}
+.header__title { margin-top: 0.2px; }       /* baseline at y = 99 */
+
+/* --- This train -------------------------------------------- */
+/* Grid:  name (full width)       | platform (top right)
+          rule (Metro only)       |
+          stops / messages        |
+          chips                   | departs (bottom right)          */
+.service {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;   /* minmax: a wide departs time may overlap the stops' box, never push off-screen */
+  grid-template-rows: auto auto 1fr auto;
+  padding-bottom: 29px;                     /* chips end 29px above the rule */
+}
+.service__dest  { grid-area: 1 / 1 / 2 / 3; display: flex; align-items: flex-start; }
+.service__rule  { grid-area: 2 / 1 / 3 / 3; }
+.stations,
+.messages       { grid-area: 3 / 1; }
+.chips          { grid-area: 4 / 1; }
+.platform       { grid-area: 1 / 2 / 4 / 3; align-self: start; }
+.departs        { grid-area: 1 / 2 / 5 / 3; align-self: end; }
+
+/* Name: badge, then the line name and via */
+.badge { flex: none; width: 200px; height: 200px; margin: 15px 0 0 25px; }
+.title { margin: 45.84px 0 0 26px; font-size: 112px; }
+.via {
+  position: relative;                       /* anchor for the plane */
+  width: fit-content;
+  margin: 27.04px 0 0 35px;
+  font-size: 72px;
+  font-weight: 400;
+}
+/* " *" at the end of the Via field adds a plane after the text */
+.via-plane {
+  position: absolute;
+  left: 100%;
+  top: -3px;
+  margin-left: 25px;
+  width: 65px;
+  height: 65px;
+}
+
+/* Platform and Departs: label above value, right-aligned */
+.platform,
+.departs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.platform { margin-top: 331.03px; }
+.platform dt { margin-right: 39.87px; font-size: 57px; }
+.platform dd { margin: 45.21px 40px 0 0; font-size: 145px; }
+.departs { margin-bottom: 16.06px; }
+.departs dt { margin-right: 39.82px; font-size: 57px; }
+.departs dd { margin: 44.18px 34px 0 0; font-size: 100px; }
+
+/* Stops (scroll up in an endless loop — driven by app.js) */
+.stations {
+  width: 720px;
+  height: 970px;                            /* clips just under the 10th stop */
+  margin: 30px 0 0 36px;
+  overflow: hidden;
+}
+.stations__track {
+  display: flex;
+  flex-direction: column;
+  gap: 200px;                               /* blank gap between the two copies of the list */
+  will-change: transform;
+}
+.stations__set {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;                  /* each stop shrinks to its text (the plane sits right after) */
+  gap: 40px;                                /* 61px capitals + 40 = Figma's 101px pitch */
+}
+.stations__set li { position: relative; font-size: 90px; }
+.station-plane {
+  position: absolute;
+  left: 100%;
+  top: -1px;
+  margin-left: 23px;
+  width: 65px;
+  height: 65px;
+}
+
+/* Chips (Figma auto layout: grow with their text, min widths 196 / 355) */
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 51px 0 0 40px;
+}
+.chip {
+  min-width: 196px;
+  padding: 12.5px 23px;                     /* 34px capitals + 2 × 12.5 = 59px tall */
+  background: var(--bar);
+  color: #fff;
+  font-size: 50px;
+  text-align: center;
+}
+.chip--stops { min-width: 355px; }
+
+/* --- Following services ------------------------------------ */
+.board > hr { flex: none; margin: 0 40px; }
+.following { flex: none; height: 423px; }
+.following table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.following thead tr { height: 92.34px; }    /* rule → first row */
+.following tbody tr { height: 156px; }      /* row pitch */
+.following :is(th, td) { padding: 0; vertical-align: top; }
+.following th { padding-top: 30.34px; font-size: 48px; text-align: left; }
+.following th:nth-child(1) { width: 574px; padding-left: 36px; }
+.following th:nth-child(2) { width: 191px; }                    /* platform numbers centre in this column */
+.following th:nth-child(3) { padding-right: 38px; text-align: right; }
+.following td:nth-child(1) { padding-left: 36px; }
+.following td:nth-child(2) { text-align: center; }
+.following td:nth-child(3) { padding-right: 34px; text-align: right; }
+
+/* A row's cells line up on its platform number's capitals (2px below the row top) */
+.row__line { margin-top: 0.32px; font-size: 76px; }    /* baseline 50px below the platform's cap-top */
+.row__plat { margin-top: 2px; font-size: 76px; }
+.row__dep  { float: right; margin-top: 7px; font-size: 69px; }   /* float: a long time grows leftwards out of its cell */
+.row__pattern {
+  display: flex;
+  align-items: flex-end;                    /* the via's baseline sits on the chip's bottom edge */
+  gap: 12px;
+  margin: 25px 0 0 4px;
+}
+.row__pattern > * { flex: none; }        /* may run past the cell; never squeeze the chip */
+.row__via  { font-size: 50px; font-weight: 400; }
+.row__chip {
+  min-width: 288px;
+  padding: 10px 20px;                       /* 27px capitals + 2 × 10 = 47px tall */
+  background: var(--bar);
+  color: #fff;
+  font-size: 40px;
+  text-align: center;
+}
+.chip:empty,
+.row__via:empty,
+.row__chip:empty { display: none; }         /* an empty chip / via leaves no grey box or gap */
+
+/* ===========================================================
+   What each board does differently (from its Figma frame)
+   =========================================================== */
+
+/* --- Sydney Trains (Frames 1 & 2): following services sit 1px lower --- */
+.board--classic table { margin-top: 1px; }
+
+/* --- Intercity (Frame 9): badge + departure time, then the name on its own lines --- */
+.board--intercity .service__dest { flex-wrap: wrap; }
+.board--intercity .service__dest hgroup { flex-basis: 100%; }
+.board--intercity .badge { width: 151.5px; height: 151.5px; margin: 19.17px 0 0 51px; }
+.time  { margin: 52px 0 0 38px; font-size: 145px; letter-spacing: -6.8px; }   /* departure time */
+.board--intercity .title { margin: 38.17px 0 0 44.6px; letter-spacing: -2.88px; }
+.board--intercity .via   { margin: 44.84px 0 0 53px;   letter-spacing: -2.72px; }
+.board--intercity .platform { margin-top: 497.2px; }
+.board--intercity .platform dt { margin-right: 46.18px; letter-spacing: -0.41px; }
+.board--intercity .platform dd { margin: 46.14px 43.4px 0 0; }
+/* Stopping-pattern window: ends 51px above the chips; stops start 64.7px in */
+.board--intercity .stations { width: 760px; height: 789px; margin: 47.2px 0 0 0; }
+.board--intercity .stations__track { padding: 64.7px 0 0 50.4px; }
+.board--intercity .stations__set li { letter-spacing: -3.8px; font-feature-settings: "liga" 1; }  /* keep Figma's "fi" ligature (Chrome drops it when tracked) */
+.board--intercity tbody tr:nth-child(2) .row__line { margin-top: 2.32px; }
+
+/* --- Metro (Frame 11) --- */
+.board--metro .header { background: var(--metro-service); }
+.now {                                      /* "Time now" + HH:MM clock, sharing a baseline */
+  height: 58px;
+  display: flex;
+  align-items: flex-end;
+  gap: 21px;
+}
+.now__label { font-size: 54px; letter-spacing: -1.62px; }
+.board--metro hr { background: var(--ink); }
+.service__rule { margin: 27px 40px 0; }
+.board--metro .stations { height: 925px; margin-top: 45px; }
+.board--metro .chip,
+.board--metro .row__chip { min-width: 0; padding-inline: 11px; }   /* chips hug their text */
+.board--metro tbody tr:nth-child(1) .row__dep { margin-top: 10px; }
+
+/* --- Service alerts (Frames 3, 4, 5) --- */
+.board--alert .badge   { width: 190px; height: 190px; margin: 30px 0 0 40px; }
+.board--charter .badge { width: 177px; height: 177px; }
+.board--nopickup .title { margin-left: 30px; }
+.board--noboard .title,
+.board--charter .title  { margin: 82.84px 0 0 25px; }
+.board--charter .title  { margin-left: 38px; }
+.subtitle { margin: 159.9px 0 0 36px; font-size: 90px; }
+/* A message keeps the line breaks typed in the admin and stays centred on its spot */
+.board .message {
+  height: 200px;
+  margin-left: 36px;
+  align-content: center;
+  white-space: pre;
+  font-size: 90px;
+}
+.board--noboard .message:first-child { margin-top: 375px; }   /* centred on y = 835 */
+.board--noboard .message + .message  { margin-top: 65px; }    /* centred on y = 1100 */
+.board--charter .message { margin-top: 509px; }               /* centred on y = 956 */
+:is(.board--nopickup, .board--noboard) tbody tr:nth-child(2) .row__line { margin-top: 2.32px; }
+.board--nopickup tbody tr:nth-child(2) .row__pattern { margin-top: 23px; }
+.board--noboard  tbody tr:nth-child(2) .row__pattern { margin-top: 19px; }
+
+/* ===========================================================
+   Notice screens — Metro closed (Figma Frames 7/8), Trackwork (Frame 10)
+   =========================================================== */
+.notice {
+  display: flex;
+  flex-direction: column;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: var(--font-notice);
+  font-weight: 400;
+  color: var(--notice-ink);
+}
+.notice strong { font-weight: 700; }
+
+.notice__footer {
+  margin-top: auto;                         /* pushed to the bottom of the screen */
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.notice__logos {
+  display: flex;
+  align-items: flex-end;
+  gap: 48.478px;
+}
+.notice__logos img:first-child { width: 70.125px;  height: 75.421px; margin-bottom: 7.383px; }
+.notice__logos img:last-child  { width: 302.405px; height: 78.138px; margin-bottom: 0.55px; }
+.notice__plan { text-align: right; white-space: nowrap; }
+
+/* --- Metro closed ----------------------------------------- */
+.mc-header {
+  display: flex;
+  align-items: flex-start;
+  padding: 69.905px 57.338px 65.019px 87.259px;
+  background: var(--metro);
+  border: 0.785px solid #000;               /* Figma Frame 7 header outline */
+}
+.mc-title {
+  flex: 1;
+  padding-top: 11.17px;
+  color: #fff;
+  font-size: 115.462px;
+  font-weight: 700;
+  letter-spacing: 1.501px;
+}
+.mc-header img { width: 139.811px; height: 139.811px; }
+.mc-date {
+  padding: 52.142px 87.657px 42.113px;
+  background: var(--amber);
+  font-size: 69.12px;
+  font-weight: 700;
+  letter-spacing: 0.4147px;
+}
+.mc-body {
+  padding: 89px 86.4px 0 86.23px;
+  font-size: 70px;
+  line-height: 1.211;
+  letter-spacing: 0.56px;
+}
+.mc-body p + p { margin-top: 47.913px; }
+
+.notice--metro .notice__footer { padding: 0 72.262px 43.985px 85.615px; }
+.notice__plan-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 18.851px;
+}
+.notice--metro .notice__plan {
+  margin-bottom: 30.023px;
+  font-size: 25.135px;
+  line-height: 1.156;
+  letter-spacing: 0.5027px;
+}
+.notice__qr { width: 115.462px; height: 115.462px; }
+
+/* --- Trackwork -------------------------------------------- */
+.tw-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 148.75px 67px 67.85px;
+  background: var(--trackwork);
+}
+.tw-header::before {                        /* thin white rule near the top (Figma 249:21) */
+  content: "";
+  position: absolute;
+  left: 67px;
+  right: 67px;
+  top: 61.1px;
+  height: 3px;
+  background: #fff;
+}
+.tw-title,
+.tw-date,
+.tw-body p,
+.notice--trackwork .notice__plan {
+  text-box: trim-both cap alphabetic;
+}
+.tw-title {
+  color: #fff;
+  font-size: 134px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tw-header img { width: 187.3px; height: 187.3px; }
+
+.tw-content { padding: 40.5px 67px 0; }
+.tw-date { font-size: 89px; font-weight: 700; }
+
+.tw-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20.1px;
+  padding-top: 54.35px;
+}
+/* Line-header pictures (icons/lines/) at Frame 10's scale: 109.14px Figma box → 90.1px (× 0.8256).
+   Without a badge the SVG is the box (110px tall → 90.82px). */
+.tw-line {
+  width: auto;
+  height: 90.82px;
+  margin-bottom: -0.72px;
+  max-width: 100%;                          /* long names (e.g. T4) shrink to fit the margin */
+  object-fit: contain;
+  object-position: left center;
+}
+/* With a badge the SVG is 129px tall: the badge's white border overhangs the box by
+   9.5px top/left (→ 7.84px), so pull it back to keep the box on Figma's grid. */
+.tw-line--badge {
+  height: 106.5px;
+  margin: -7.84px 0 -8.56px -7.84px;
+  max-width: calc(100% + 7.84px);
+}
+
+.tw-rule {
+  margin-top: 42.15px;
+  background: var(--trackwork);
+}
+.tw-body {
+  display: flex;
+  flex-direction: column;
+  gap: 42px;
+  padding: 35.5px 0 0 4px;
+  font-size: 51.5px;
+  line-height: 1.322;
+  letter-spacing: -0.3862px;
+}
+.tw-body .bullet {
+  position: relative;
+  padding-left: 31.6px;                     /* "-" (20px) + 11.6px gap */
+}
+.tw-body .bullet::before {
+  content: "-";
+  position: absolute;
+  left: 0;
+}
+
+.notice--trackwork .notice__footer { padding: 0 67px 64px; }
+.notice--trackwork .notice__plan {
+  margin-bottom: 4px;
+  font-size: 35.5px;
+  line-height: 1.138;
+}

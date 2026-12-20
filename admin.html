@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Board Admin — Next Service</title>
+    <style>
+      :root {
+        --scale: 0.3;            /* board is 1080×1920; preview = board × scale */
+        --ink: #1f2328;
+        --muted: #5b636b;
+        --line: #d9dde1;
+        --field: #7a8188;        /* input border: ≥3:1 on white */
+        --accent: #1769d6;
+        --accent-bg: #eaf2fd;
+        --error: #b3261e;        /* ≥4.5:1 on white */
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: var(--ink); background: #f3f4f6; }
+
+      /* --- Top bar --- */
+      .topbar {
+        display: flex; align-items: center; gap: 16px;
+        padding: 10px 20px; background: #fff; border-bottom: 1px solid var(--line);
+      }
+      .topbar h1 { font-size: 16px; margin: 0; }
+      .topbar .status { color: var(--muted); font-size: 12px; margin-right: auto; }
+      .topbar a { color: var(--accent); font-size: 13px; }
+
+      /* --- Two columns: editor + sticky preview --- */
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 580px) auto;
+        justify-content: center;
+        align-items: start;
+        gap: 20px;
+        padding: 16px 20px;
+      }
+      .editor { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+      .side { position: sticky; top: 16px; }
+
+      /* --- Sections --- */
+      fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+      fieldset + fieldset { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+      legend {
+        float: left; width: 100%;   /* float: the legend no longer sits on (and cuts) the border */
+        padding: 0; margin-bottom: 6px;
+        font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+      }
+      fieldset > * { clear: both; }  /* everything starts below the floated legend */
+      .hint { margin: -2px 0 6px; font-size: 12px; color: var(--muted); }
+      .hint code { font-size: 11px; background: #f0f1f3; padding: 0 3px; border-radius: 3px; }
+
+      /* --- Controls --- */
+      input, textarea, select {
+        font: inherit; color: inherit; width: 100%;
+        padding: 4px 7px; border: 1px solid var(--field); border-radius: 4px; background: #fff;
+      }
+      textarea {
+        field-sizing: content;   /* grows with its text (falls back to `rows` where unsupported) */
+        min-block-size: 3lh; max-block-size: 14lh; resize: vertical;
+      }
+      input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible {
+        outline: 2px solid var(--accent); outline-offset: 1px;
+      }
+      button { font: inherit; cursor: pointer; }
+      .btn { padding: 4px 10px; border: 1px solid var(--field); border-radius: 4px; background: #fff; font-size: 13px; }
+      .btn:hover { background: #f3f4f6; }
+
+      /* Label + input pairs */
+      .fields { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 6px 10px; align-items: center; }
+      .fields label { font-size: 13px; color: var(--muted); }
+      .fields label.top { align-self: start; padding-top: 5px; }
+      input:disabled { background: #f3f4f6; cursor: not-allowed; }
+      input[aria-invalid="true"] { border-color: var(--error); }
+      .field-error { margin: 0; font-size: 12px; color: var(--error); }
+      .field-error:not(:empty) { margin-top: 3px; }
+      input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); cursor: pointer; }
+      .live { display: flex; align-items: center; gap: 8px; }
+      .live .hint { margin: 0; }
+
+      /* Following-services table: one line per row */
+      .rows { display: grid; grid-template-columns: 18px 2fr 2fr 1.6fr .75fr 1fr; gap: 4px 6px; align-items: center; }
+      .rows .head { font-size: 11px; color: var(--muted); }
+      .rows .num { font-size: 12px; color: var(--muted); text-align: center; }
+
+      /* Picture pickers (line badges, trackwork lines) */
+      .picker { display: flex; flex-wrap: wrap; gap: 6px; }
+      .pick {
+        display: grid; place-items: center; padding: 4px;
+        border: 1px solid var(--line); border-radius: 6px; background: #fff;
+      }
+      .pick:hover { border-color: var(--field); }
+      .pick[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); box-shadow: 0 0 0 1px var(--accent); }
+      .pick img { display: block; width: 36px; height: 36px; object-fit: contain; }
+      .pick--line img { width: auto; height: 22px; }
+
+      /* --- Live preview --- */
+      .preview-cap { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+      .preview-wrap {
+        width: calc(1080px * var(--scale));
+        height: calc(1920px * var(--scale));
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        box-shadow: 0 4px 16px rgba(0,0,0,.10);
+      }
+      .preview {
+        width: 1080px; height: 1920px; border: 0;
+        transform: scale(var(--scale)); transform-origin: top left;
+        pointer-events: none;    /* it's just a preview */
+      }
+
+      /* Narrow windows: preview goes under the editor */
+      @media (max-width: 960px) {
+        .layout { grid-template-columns: minmax(0, 1fr); }
+        .side { position: static; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Board admin</h1>
+      <span class="status">Changes save and show in the preview as you type.</span>
+      <a href="index.html?v=22" target="_blank" rel="noopener">Open full board ↗</a>
+      <button id="reset" class="btn" type="button">Reset to defaults</button>
+    </header>
+
+    <div class="layout">
+      <form id="editor" class="editor" aria-label="Board editor">
+        <fieldset>
+          <legend>Screen</legend>
+          <div class="fields">
+            <label for="screen">Showing on board</label>
+            <select id="screen" name="screen"></select>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Station</legend>
+          <p class="hint">Where this sign is; live data will use it. Type to search, or click for the full list.</p>
+          <div class="fields">
+            <label for="station">Station</label>
+            <div>
+              <input id="station" name="station" list="stationList" aria-describedby="stationError"
+                autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+              <p id="stationError" class="field-error" role="status"></p>
+            </div>
+            <label for="platform">Platform</label>
+            <div>
+              <input id="platform" name="platform" list="platformList" aria-describedby="platformError"
+                autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+              <p id="platformError" class="field-error" role="status"></p>
+            </div>
+            <label for="live">Live data</label>
+            <div class="live">
+              <input id="live" name="live" type="checkbox" switch aria-describedby="liveStatus" />
+              <span id="liveStatus" class="hint" role="status"></span>
+            </div>
+          </div>
+          <datalist id="stationList"></datalist>
+          <datalist id="platformList"></datalist>
+        </fieldset>
+
+        <fieldset id="iconsSection">
+          <legend>Line badge</legend>
+          <div id="icons" class="picker"></div>
+        </fieldset>
+
+        <fieldset id="linesSection">
+          <legend>Lines</legend>
+          <p class="hint">Click to add or remove. They show in this order.</p>
+          <div id="lines" class="picker"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Text</legend>
+          <p class="hint" id="noticeHint">Message: <code>**bold**</code>, blank line = new paragraph,
+            <code>- </code> at the start = bullet.</p>
+          <div id="fields" class="fields"></div>
+        </fieldset>
+
+        <fieldset id="rowsSection">
+          <legend>Following services</legend>
+          <div id="rows" class="rows"></div>
+        </fieldset>
+
+        <fieldset id="stationsSection">
+          <legend>Stations</legend>
+          <p class="hint">One per line, top to bottom. End with <code>*</code> for a plane
+            (e.g. <code>Domestic *</code>); works on the Via field too.</p>
+          <textarea id="stations" name="stations" rows="10" aria-label="Stations, one per line"></textarea>
+        </fieldset>
+      </form>
+
+      <aside class="side">
+        <p class="preview-cap">Live preview</p>
+        <div class="preview-wrap">
+          <iframe id="preview" class="preview" src="index.html?v=22" title="Board preview"></iframe>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ?v= : bump after editing the JS so browsers fetch the new copy instead of a cached one -->
+    <script src="board-data.js?v=22" defer></script>
+    <script src="admin.js?v=22" defer></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+# secrets
+.env
+*.env
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# downloaded data
+data/cache/
+
+old-version/
+icons/unused/
+PROJECT.md
+.prettierrc
